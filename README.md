@@ -36,6 +36,7 @@ uvicorn app.main:app --reload
 ## Create Your Files
 - Sample backend structure
 
+```
 sample-backend/
 ├── app/
 │   ├── __init__.py
@@ -65,7 +66,7 @@ sample-backend/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
-
+```
 
 ## Config
 - Setup your config file, this file carries your settings essentially
