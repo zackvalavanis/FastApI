@@ -68,6 +68,47 @@ sample-backend/
 └── README.md
 ```
 
+
+## Database
+- The database links your database to the application, whether that be postgresql or anything else.
+
+- Create Engine
+  - This creates the link to Postgres itself. It uses the database url to link the two. 
+
+- Declarative Base
+  - Parent class your Base inherits from, and its what makes base the model registry. 
+
+- Session Maker
+  - This is the factory that produces sessions. Set up once with your settings.
+  - Autoflush - Does not send pending changes to the database without committing them.
+  - Autodelete - 
+
+- Session
+  - What session maker produces. It is a single workspace for  one unit of work. it tracks the objects you add or change and commit writes them all in one transaction. 
+
+- Get DB
+  - Opens a new session, yields it to the route. And the finally block closes it after the request finishes. Even if an error happened. Each request gets its own session.
+ 
+
+```python
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+from app.config import settings
+
+engine = create_engine(settings.DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+```
+
 ## Config
 - Setup your config file, this file carries your settings essentially
 - BaseSettings
