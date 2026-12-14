@@ -97,12 +97,52 @@ class Settings(BaseSettings):
 ```
 
 ## Main
-```python
+- Setup your main file
+- This file is the central brain behind your backend.
 
+FastAPI
+  - Creates our Application Object, my API. It is empty to start and then we attach (register) everything to it such as middleware, routes, etc..
+
+CORSMiddleware
+  - Middleware Runs once on every request on the way in and once on the way out. 
+    - Request --> Middleware --> Your Route --> Middleware --> Response
+  - CORS
+    - Protects the user in the browser. The browser enforces it.
+    - CORSMiddleware adds headers to every response listing which origins the browser should allow to read them. 
+
+CORS_ORIGINS
+  - The list of frontend origins passed to CORSMiddleware. The browser only lets pages from these origins read our responses. 
+
+Base 
+  - Base is a registry of every model that inherits from it. Create_all reads Base.metadata to know what tables to build. 
+
+Engine
+  - Engine links the database to our backend. Its built from our DATABASE_URL.
+  - The engine uses Psycopg to talk with postgres.
+  - It doesn't connect when created. It opens connections from a pool only when something needs the database, like a query to create something for example. 
+
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import CORS_ORIGINS
+from app.database import Base, engine
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"]
+)
+
+Base.metadata.create_all(bind=engine)
+
+
+@app.get("/health")
+async def get_health():
+    return {"state": "OK"}
 
 ```
-
-
 
 ## Models
 
